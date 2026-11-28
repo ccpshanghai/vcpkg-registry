@@ -6,12 +6,11 @@ vcpkg_from_git(
   # trap the trinity pin fix walked one level up). Landed bottom-up: fork -> port URL/REF
   # (here) -> registry PR -> trinity baseline bump.
   #
-  # prototype-texture-conversion M2: the imageio PR's head (uncompressed and 3D KTX2, R16F as
-  # VkFormat 76, OpenVDB optional, ASTC volumes, five HostBitmap/TGA/build fixes). While that
-  # PR is open the REF is its head; it is re-pinned to the squash commit on mobile-exp when it
-  # merges, before this registry PR merges.
+  # prototype-texture-conversion M2: ccpshanghai/imageio#6 squash-merged into mobile-exp
+  # (uncompressed and 3D KTX2, R16F as VkFormat 76, OpenVDB optional, ASTC volumes, five
+  # HostBitmap/TGA/build fixes).
   URL git@github.com:ccpshanghai/imageio.git
-  REF 14e043e96f673a334542b89a848e71e96e018c62
+  REF 3cac59ba808139f730f5bb2657eedc01cc47fe8b
   HEAD_REF mobile-exp
 )
 
