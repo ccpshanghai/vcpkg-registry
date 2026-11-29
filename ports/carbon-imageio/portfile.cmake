@@ -9,8 +9,11 @@ vcpkg_from_git(
   # prototype-texture-conversion M2: ccpshanghai/imageio#6 squash-merged into mobile-exp
   # (uncompressed and 3D KTX2, R16F as VkFormat 76, OpenVDB optional, ASTC volumes, five
   # HostBitmap/TGA/build fixes).
+  #
+  # prototype-texture-conversion M3: ccpshanghai/imageio#7 squash-merged into mobile-exp
+  # (KTX2 cube maps, ASTC HDR 4x4 and 6x6, R16_UNORM).
   URL git@github.com:ccpshanghai/imageio.git
-  REF 3cac59ba808139f730f5bb2657eedc01cc47fe8b
+  REF 7e4f0db0d49a103af5aaa039111d338b9cd3d416
   HEAD_REF mobile-exp
 )
 
