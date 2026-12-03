@@ -1,7 +1,7 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
   URL https://github.com/ccpshanghai/blue.git
-  REF 94610e34007999cd4e79d1b44868abac9e75b257
+  REF 880c5a6cd22c11dd92ce992633174ff5c002ac6d
   HEAD_REF mobile-exp
 )
 
