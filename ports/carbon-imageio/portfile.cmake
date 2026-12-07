@@ -12,8 +12,11 @@ vcpkg_from_git(
   #
   # prototype-texture-conversion M3: ccpshanghai/imageio#7 squash-merged into mobile-exp
   # (KTX2 cube maps, ASTC HDR 4x4 and 6x6, R16_UNORM).
+  #
+  # prototype-space-helm-scene: ccpshanghai/imageio#8 squash-merged into mobile-exp
+  # (KTX2 R32_SFLOAT, VkFormat 100, for the 32-bit float hangar traffic textures).
   URL git@github.com:ccpshanghai/imageio.git
-  REF 7e4f0db0d49a103af5aaa039111d338b9cd3d416
+  REF a33e66f1699c25e589eaa8c223622bbabc7dbf30
   HEAD_REF mobile-exp
 )
 
