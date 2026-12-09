@@ -1,0 +1,385 @@
+From 1f64c8deb8aa4006af3d10a020c85b5c471e02a7 Mon Sep 17 00:00:00 2001
+From: Wu Yuntao <wyt.brandon@gmail.com>
+Date: Wed, 9 Dec 2026 19:57:30 +0800
+Subject: [PATCH] Per-ball orbit planes for new-style orbits (SetOrbitPlane)
+
+Ballpark.SetOrbitPlane(ballId, nx, ny, nz) keeps a ball's new-style orbit in
+the plane with that normal: the orbit frame is taken in the plane through the
+predicted target position, and the goto point starts from the ball projected
+onto the plane, so a ball that has left the plane is pulled back.
+ClearOrbitPlane and GetOrbitPlane go with it; RemoveBall and ClearAll drop
+the plane. The planes are not part of the state stream.
+
+Also GetInterpolatedPosition(ballId): the absolute interpolated position of
+any ball, like GetCurrentEgoPos.
+
+Overlay patch for ccpshanghai/vcpkg-registry carbon-destiny (mobile
+prototype prototype-destiny-ballpark); not proposed upstream.
+---
+ .../destiny/test/ballpark/test_orbit_plane.py |  67 ++++++++++++
+ src/Ballpark.cpp                              |  46 +++++++-
+ src/Ballpark.h                                |  10 ++
+ src/Ballpark_Blue.cpp                         |  24 ++++
+ src/Thunkers.cpp                              | 103 ++++++++++++++++++
+ 5 files changed, 248 insertions(+), 2 deletions(-)
+ create mode 100644 python/destiny/test/ballpark/test_orbit_plane.py
+
+diff --git a/python/destiny/test/ballpark/test_orbit_plane.py b/python/destiny/test/ballpark/test_orbit_plane.py
+new file mode 100644
+index 0000000..cb8aeba
+--- /dev/null
++++ b/python/destiny/test/ballpark/test_orbit_plane.py
+@@ -0,0 +1,67 @@
++# Orbit planes set from Python (SetOrbitPlane): a carbon-destiny overlay patch for the mobile prototype.
++
++import math
++import unittest
++
++import destiny
++from destiny.test import helpers
++
++
++def _add_free_ball(park, ball_id, x, y, z, vx=0.0, vy=0.0, vz=0.0, max_velocity=300.0, speed_fraction=1.0):
++    return park.AddBall(ball_id, 1e6, 50.0, max_velocity, True, False, False, True, False,
++                        x, y, z, vx, vy, vz, 0.5, speed_fraction)
++
++
++class OrbitPlane(helpers.BallparkTestCase):
++    def setUp(self):
++        super().setUp()
++        self._new_orbit = destiny.settings.Get().useNewOrbit
++        config = destiny.settings.Get()
++        config.useNewOrbit = True
++        destiny.settings.Apply(config)
++        self.target = _add_free_ball(self.park, 1, 0.0, 0.0, 0.0, max_velocity=0.0, speed_fraction=0.0)
++        self.ship = _add_free_ball(self.park, 2, 6000.0, 1500.0, 0.0, vz=200.0)
++        tilt = math.radians(20.0)
++        self.normal = (math.sin(tilt), math.cos(tilt), 0.0)
++
++    def tearDown(self):
++        config = destiny.settings.Get()
++        config.useNewOrbit = self._new_orbit
++        destiny.settings.Apply(config)
++        super().tearDown()
++
++    def _off_plane(self):
++        n = self.normal
++        return abs(self.ship.x * n[0] + self.ship.y * n[1] + self.ship.z * n[2])
++
++    def test_get_returns_the_unit_normal_and_none_after_clear(self):
++        self.assertIsNone(self.park.GetOrbitPlane(2))
++        self.park.SetOrbitPlane(2, 0.0, 2.0, 0.0)
++        self.assertEqual(self.park.GetOrbitPlane(2), (0.0, 1.0, 0.0))
++        self.park.ClearOrbitPlane(2)
++        self.assertIsNone(self.park.GetOrbitPlane(2))
++
++    def test_zero_normal_and_unknown_ball_are_errors(self):
++        with self.assertRaises(ValueError):
++            self.park.SetOrbitPlane(2, 0.0, 0.0, 0.0)
++        with self.assertRaises(KeyError):
++            self.park.SetOrbitPlane(99, 0.0, 1.0, 0.0)
++
++    def test_the_orbit_is_pulled_into_the_plane_and_keeps_its_range(self):
++        self.park.Orbit(2, 1, 2500.0)
++        self.park.SetOrbitPlane(2, *self.normal)
++        self.assertGreater(self._off_plane(), 1000.0)
++        for _ in range(400):
++            self.park.Evolve()
++        self.assertLess(self._off_plane(), 1.0)
++        dist = math.sqrt(self.ship.x ** 2 + self.ship.y ** 2 + self.ship.z ** 2)
++        self.assertAlmostEqual(dist, 2600.0, delta=0.05 * 2600.0)
++
++    def test_removing_the_ball_clears_its_plane(self):
++        self.park.SetOrbitPlane(2, *self.normal)
++        self.park.RemoveBall(2)
++        self.assertIsNone(self.park.GetOrbitPlane(2))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/src/Ballpark.cpp b/src/Ballpark.cpp
+index dddd017..79cd18c 100644
+--- a/src/Ballpark.cpp
++++ b/src/Ballpark.cpp
+@@ -732,6 +732,33 @@ Vector3d Ballpark::GetOrbitalNormal( Ball* ball, Vector3d& toVector, double& dis
+ 	}
+ }
+ 
++void Ballpark::GetPlaneOrbitFrame( Ball* ball, const Vector3d& n, Vector3d& toVector, double& dist, Vector3d& base )
++{
++	Ball* other = ball->mFollowPtr;
++
++	// Predicted target position next timestep, as in GetOrbitalNormal
++	const Vector3d target = other->mNewPos + other->mNewVel * dt;
++
++	// Project the ball onto the plane through the target
++	Vector3d offset = ball->mNewPos - target;
++	const double k = offset * n;
++	base = ball->mNewPos - n * k;
++
++	toVector = target - base;
++	dist = toVector.Length();
++	if( dist > 0 )
++	{
++		toVector /= dist;
++	}
++	else
++	{
++		// On the target's axis: pick any direction in the plane
++		toVector = n;
++		toVector.Cross( std::fabs( n.x ) < 0.9 ? Vector3d( 1.0, 0.0, 0.0 ) : Vector3d( 0.0, 0.0, 1.0 ) );
++		toVector.Normalize();
++	}
++}
++
+ Vector3d Ballpark::DefaultOrbitalNormal( Ball* ball )
+ {
+ 	// Default precessing orbital plane
+@@ -1149,7 +1176,20 @@ Vector3d Ballpark::EvolveNewStyleOrbit( Ball* ball, long currentTime )
+ 	// distance to that point
+ 	Vector3d toVector;
+ 	double dist;
+-	Vector3d orbitalVector = GetOrbitalNormal( ball, toVector, dist );
++	Vector3d orbitalVector;
++	// A plane set from Python keeps the orbit in that plane; the goto point starts from the
++	// ball projected onto the plane, so a ball that has left the plane is pulled back.
++	Vector3d base = ball->mNewPos;
++	const auto plane = mOrbitPlaneNormals.find( ball->mId );
++	if( plane != mOrbitPlaneNormals.end() )
++	{
++		orbitalVector = plane->second;
++		GetPlaneOrbitFrame( ball, orbitalVector, toVector, dist, base );
++	}
++	else
++	{
++		orbitalVector = GetOrbitalNormal( ball, toVector, dist );
++	}
+ 
+ 	// This is in the direction of the orbit
+ 	Vector3d radialVector = orbitalVector;
+@@ -1224,7 +1264,7 @@ Vector3d Ballpark::EvolveNewStyleOrbit( Ball* ball, long currentTime )
+ 	}
+ 
+ 	// Set that as the gotopoint
+-	ball->mGoto = ball->mNewPos + gotoPoint;
++	ball->mGoto = base + gotoPoint;
+ 
+ 	// We want the velocity to be at maximum along the trajectory + whatever velocity the target is moving at
+ 	gotoVelocity += other->mNewVel;
+@@ -5484,6 +5524,7 @@ void Ballpark::RemoveBall(
+     Stop(ball);
+     // Stop any followers as well
+     StopAllFollowers(ball);
++    mOrbitPlaneNormals.erase(srcId);
+ 
+ 	if( !ball->mFollowers.empty() )
+ 	{
+@@ -5908,6 +5949,7 @@ void Ballpark::ClearAll(
+ 
+     mBalls.Clear();
+     mGlobals.Clear();
++    mOrbitPlaneNormals.clear();
+ 
+ 	if( g_useIterativeCollision )
+ 	{
+diff --git a/src/Ballpark.h b/src/Ballpark.h
+index 33dee7b..3faddbb 100644
+--- a/src/Ballpark.h
++++ b/src/Ballpark.h
+@@ -88,6 +88,8 @@ public://Exposed
+ 	long mCurrentTime; // Current simulation counter
+ 	double mLagDamping;
+ 	ID mEgo;
++	// Per-ball orbit planes set from Python (SetOrbitPlane). Not part of the state stream.
++	std::unordered_map<ID, Vector3d> mOrbitPlaneNormals;
+ 	ID mProbe;
+ 	ID mLocalCnt;
+ 	ID mLocalHiCnt;
+@@ -1091,6 +1093,10 @@ private:
+ 	//     The unit orbital vector normal to the orbit
+ 	Vector3d GetOrbitalNormal( Ball* ball, Vector3d& toVector, double& dist );
+ 	Vector3d DefaultOrbitalNormal( Ball* ball );
++	// Orbit frame in a fixed plane with unit normal n: projects the ball onto the plane through the
++	// predicted target position and returns the in-plane unit vector to the target, its length and
++	// the projected base point.
++	void GetPlaneOrbitFrame( Ball* ball, const Vector3d& n, Vector3d& toVector, double& dist, Vector3d& base );
+ 
+ 	// Actual infinitesimal integration
+ 	void Integrate(Vector3d& p, Vector3d& v, const Vector3d& a, double mass, double k, double timefactor, double step);
+@@ -1160,6 +1166,10 @@ public:
+ 	PyObject* PyGotoPoint ( PyObject* args );
+ 	PyObject* PyGotoDirection ( PyObject* args );
+ 	PyObject* PyOrbit ( PyObject* args );
++	PyObject* PySetOrbitPlane ( PyObject* args );
++	PyObject* PyClearOrbitPlane ( PyObject* args );
++	PyObject* PyGetOrbitPlane ( PyObject* args );
++	PyObject* PyGetInterpolatedPosition ( PyObject* args );
+ 	PyObject* PyStop ( PyObject* args );
+ 	PyObject* PyClearAll ( PyObject* args );
+ 	PyObject* PySetBallMass ( PyObject* args );
+diff --git a/src/Ballpark_Blue.cpp b/src/Ballpark_Blue.cpp
+index 0a136c9..d2859be 100644
+--- a/src/Ballpark_Blue.cpp
++++ b/src/Ballpark_Blue.cpp
+@@ -338,6 +338,24 @@ const Be::ClassInfo* Ballpark::ExposeToBlue()
+ 			"no comment"
+ 		)
+ 		MAP_METHOD_AS_METHOD
++		(
++			"SetOrbitPlane",
++			PySetOrbitPlane,
++			"SetOrbitPlane(ballId, nx, ny, nz): keep this ball's new-style orbit in the plane with this normal"
++		)
++		MAP_METHOD_AS_METHOD
++		(
++			"ClearOrbitPlane",
++			PyClearOrbitPlane,
++			"ClearOrbitPlane(ballId): back to the default orbital plane"
++		)
++		MAP_METHOD_AS_METHOD
++		(
++			"GetOrbitPlane",
++			PyGetOrbitPlane,
++			"GetOrbitPlane(ballId): the unit normal set with SetOrbitPlane, or None"
++		)
++		MAP_METHOD_AS_METHOD
+ 		(
+ 			"Stop",
+ 			PyStop,
+@@ -691,6 +709,12 @@ const Be::ClassInfo* Ballpark::ExposeToBlue()
+ 		    "GetCurrentEgoPos",
+ 			PyGetCurrentEgoPos,
+ 			"Returns the absolute interpolated position of the current ego ball"
++	    )
++		MAP_METHOD_AS_METHOD
++		(
++		    "GetInterpolatedPosition",
++			PyGetInterpolatedPosition,
++			"GetInterpolatedPosition(ballId): the absolute interpolated position of this ball"
+ 	    )
+ 		MAP_METHOD_AS_METHOD
+ 		(
+diff --git a/src/Thunkers.cpp b/src/Thunkers.cpp
+index f1c434e..0451f2c 100644
+--- a/src/Thunkers.cpp
++++ b/src/Thunkers.cpp
+@@ -354,6 +354,82 @@ PyObject* Ballpark::PyOrbit(
+ 	return Py_None;
+ }
+ 
++//---------------------------------------------------------------------------------------
++// Ballpark::PySetOrbitPlane
++//---------------------------------------------------------------------------------------
++PyObject* Ballpark::PySetOrbitPlane(
++	PyObject* args
++	)
++{
++	ID ballId;
++	double nx, ny, nz;
++
++	if (!PyArg_ParseTuple(args, "Lddd", &ballId, &nx, &ny, &nz))
++		return NULL;
++
++	if (!mBalls[ballId])
++	{
++		PyErr_Format(PyExc_KeyError, "SetOrbitPlane: no ball %lld", (long long)ballId);
++		return NULL;
++	}
++
++	Vector3d n(nx, ny, nz);
++	const double length = n.Length();
++	if (!(length > 0.0) || !std::isfinite(length))
++	{
++		PyErr_SetString(PyExc_ValueError, "SetOrbitPlane: the normal must be a finite, non-zero vector");
++		return NULL;
++	}
++	mOrbitPlaneNormals[ballId] = n / length;
++
++	Py_INCREF(Py_None);
++	return Py_None;
++}
++
++//---------------------------------------------------------------------------------------
++// Ballpark::PyClearOrbitPlane
++//---------------------------------------------------------------------------------------
++PyObject* Ballpark::PyClearOrbitPlane(
++	PyObject* args
++	)
++{
++	ID ballId;
++
++	if (!PyArg_ParseTuple(args, "L", &ballId))
++		return NULL;
++
++	mOrbitPlaneNormals.erase(ballId);
++
++	Py_INCREF(Py_None);
++	return Py_None;
++}
++
++//---------------------------------------------------------------------------------------
++// Ballpark::PyGetOrbitPlane
++//---------------------------------------------------------------------------------------
++PyObject* Ballpark::PyGetOrbitPlane(
++	PyObject* args
++	)
++{
++	ID ballId;
++
++	if (!PyArg_ParseTuple(args, "L", &ballId))
++		return NULL;
++
++	const auto it = mOrbitPlaneNormals.find(ballId);
++	if (it == mOrbitPlaneNormals.end())
++	{
++		Py_INCREF(Py_None);
++		return Py_None;
++	}
++
++	PyObject *ret = PyTuple_New(3);
++	PyTuple_SET_ITEM(ret, 0, PyFloat_FromDouble( it->second.x ));
++	PyTuple_SET_ITEM(ret, 1, PyFloat_FromDouble( it->second.y ));
++	PyTuple_SET_ITEM(ret, 2, PyFloat_FromDouble( it->second.z ));
++	return ret;
++}
++
+ //---------------------------------------------------------------------------------------
+ // Ballpark::PyWarpTo
+ //---------------------------------------------------------------------------------------
+@@ -3395,6 +3471,33 @@ PyObject* Ballpark::PyGetCurrentEgoPos(
+ 	return ret;
+ }
+ 
++PyObject* Ballpark::PyGetInterpolatedPosition(
++	PyObject* args
++	)
++{
++	ID ballId;
++
++	if (!PyArg_ParseTuple(args, "L", &ballId))
++		return NULL;
++
++	ClientBall *ball = (ClientBall *)mBalls[ballId];
++	if (!ball)
++	{
++		PyErr_Format(PyExc_KeyError, "GetInterpolatedPosition: no ball %lld", (long long)ballId);
++		return NULL;
++	}
++
++	Vector3d pos(0.0, 0.0, 0.0);
++	ball->InterpolatedPosition(&pos, BeOS->GetInfo()->mSimTime);
++
++	PyObject *ret = PyTuple_New(3);
++	PyTuple_SET_ITEM(ret, 0, PyFloat_FromDouble( pos.x ));
++	PyTuple_SET_ITEM(ret, 1, PyFloat_FromDouble( pos.y ));
++	PyTuple_SET_ITEM(ret, 2, PyFloat_FromDouble( pos.z ));
++
++	return ret;
++}
++
+ PyObject* Ballpark::PyGetBallBoxKeys(
+ 	PyObject* args
+ 	)
+-- 
+2.53.0
+
