@@ -1,7 +1,10 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
   URL https://github.com/ccpshanghai/core.git
-  REF 98fd27862fe3a275ab5bac9eb7106389289d1f42
+  # mobile-exp at ccpshanghai/core#12: upstream carbonengine/core 033d1d2, 80931e3, 021f35d,
+  # 0a27236. CcpGetTickCount uses CLOCK_MONOTONIC on every POSIX platform, so blue's clock keeps
+  # wall time on Android (it used clock(), process CPU time). prototype-destiny-ballpark.
+  REF 73ef998d18f845da0f470ffa1b28d898c4b5849c
   HEAD_REF mobile-exp
 )
 
