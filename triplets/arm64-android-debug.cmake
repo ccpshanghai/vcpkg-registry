@@ -5,9 +5,9 @@ set(VCPKG_LIBRARY_LINKAGE static)
 set(VCPKG_BUILD_TYPE "release")
 
 set(VCPKG_CMAKE_SYSTEM_NAME Android)
-# minSdk 31 (Android 12). Reaches scripts/toolchains/android.cmake as
+# minSdk 33 (Android 13). Reaches scripts/toolchains/android.cmake as
 # ANDROID_NATIVE_API_LEVEL / ANDROID_PLATFORM.
-set(VCPKG_CMAKE_SYSTEM_VERSION 31)
+set(VCPKG_CMAKE_SYSTEM_VERSION 33)
 # openssl and curl are autotools ports and need this to cross-configure.
 set(VCPKG_MAKE_BUILD_TRIPLET "--host=aarch64-linux-android")
 
@@ -47,8 +47,11 @@ if (PORT MATCHES "curl")
     set(VCPKG_LIBRARY_LINKAGE static)
 endif ()
 
+# One OpenSSL and one libuv per process, as shared libraries that CPython's _ssl and
+# _hashlib, carbon-io's modules and curl all link (technical route section 3 conclusion 2;
+# prototype-python-runtime). They were static, so each consumer carried its own copy.
 if (PORT MATCHES "openssl")
-    set(VCPKG_LIBRARY_LINKAGE static)
+    set(VCPKG_LIBRARY_LINKAGE dynamic)
 endif ()
 
 if (PORT MATCHES "protobuf")
@@ -60,6 +63,7 @@ if (PORT MATCHES "zlib")
 endif ()
 
 if (PORT MATCHES "libuv")
+    set(VCPKG_LIBRARY_LINKAGE dynamic)
     list(APPEND VCPKG_CMAKE_CONFIGURE_OPTIONS "-DBUILD_TESTING=OFF")
 endif()
 

@@ -1,0 +1,8 @@
+{
+  "name": "games-frame-pacing",
+  "version": "2.1.3",
+  "description": "Android Frame Pacing (Swappy) from the Android Game Development Kit: the static library and headers of the androidx.games:games-frame-pacing AAR. The static library embeds the dex of its Java helper (SwappyDisplayManager), so no AAR or Gradle dependency is needed.",
+  "homepage": "https://developer.android.com/games/sdk/frame-pacing",
+  "license": "Apache-2.0",
+  "supports": "android & arm64"
+}
