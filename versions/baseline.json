@@ -182,7 +182,7 @@
     },
     "games-frame-pacing": {
       "baseline": "2.1.3",
-      "port-version": 0
+      "port-version": 1
     },
     "gettext-libintl": {
       "baseline": "0.22.5",
