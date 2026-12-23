@@ -1,7 +1,7 @@
 {
   "name": "carbon-parser",
   "version": "1.0.2",
-  "port-version": 2,
+  "port-version": 3,
   "dependencies": [
     {
       "name": "ccp-debug-info",

@@ -4,7 +4,9 @@ vcpkg_from_git(
   # mobile-exp at ccpshanghai/core#12: upstream carbonengine/core 033d1d2, 80931e3, 021f35d,
   # 0a27236. CcpGetTickCount uses CLOCK_MONOTONIC on every POSIX platform, so blue's clock keeps
   # wall time on Android (it used clock(), process CPU time). prototype-destiny-ballpark.
-  REF 73ef998d18f845da0f470ffa1b28d898c4b5849c
+  # 3.3.0#4 adds ccpshanghai/core#9: the tracking mutex outlives static destruction, and Linux
+  # reads its process memory from /proc/self/statm as Android does.
+  REF cd6846baae7c06291c68303731ca9195ad2af39a
   HEAD_REF mobile-exp
 )
 

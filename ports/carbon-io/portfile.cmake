@@ -1,8 +1,8 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
   URL git@github.com:ccpshanghai/io.git
-  REF eaa738a8909f70c87acb552db801fcbb45133c92
-  HEAD_REF main
+  REF a4291bdbf100ea47ca3757c7739db0da1bfe4cea
+  HEAD_REF mobile-exp
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS

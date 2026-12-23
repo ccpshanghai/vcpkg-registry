@@ -1,8 +1,8 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
   URL git@github.com:ccpshanghai/pdm.git
-  REF 13d210d4fd57674b268828524aa87beb2e7c49b5
-  HEAD_REF master
+  REF 9ff894c5ec9bd4ad43d3c58b84270ce200fb6d61
+  HEAD_REF mobile-exp
 )
 
 vcpkg_cmake_configure(
