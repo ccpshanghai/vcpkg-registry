@@ -1,12 +1,11 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
-  # The fork ccpshanghai/imageio, branch `carbon-bind`: carbonengine's imageio plus KTX2 (ASTC LDR
+  # The fork ccpshanghai/imageio, branch `mobile-exp`: carbonengine's imageio plus KTX2 (ASTC LDR
   # and HDR 4x4, 6x6 and 8x8, uncompressed formats, volumes, cube maps), OpenVDB as an option, and
-  # fixes to HostBitmap, Result and the TGA reader. It is the fork's `mobile-exp` at a33e66f1 plus
-  # ASTC HDR 8x8. Pin a commit on the branch, never a topic branch's tip, which goes away with it.
+  # fixes to HostBitmap, Result and the TGA reader (ccpshanghai/imageio#9).
   URL git@github.com:ccpshanghai/imageio.git
   REF e1b1faf9e660c47a0312e24218bc5491d337784a
-  HEAD_REF carbon-bind
+  HEAD_REF mobile-exp
 )
 
 # NanoVDB volume support is the `openvdb` feature: a default feature on the desktop triplets and
