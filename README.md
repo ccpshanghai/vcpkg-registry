@@ -11,21 +11,6 @@ This registry is intended to be used in addition to the [official Microsoft vcpk
   - The utility expects that `VCPKG_ROOT` [has been set up correctly](https://learn.microsoft.com/en-us/vcpkg/get_started/get-started-packaging?pivots=shell-bash#2---configure-the-vcpkg_root-environment-variable).
 - Open a PR from your branch onto main.
 
-## The prebuilt CPython for Android
-
-CPython cannot be cross-compiled for Android on Windows. A Windows host unpacks a build of the `python3` port instead,
-from a release of this repository. The workflow `.github/workflows/build-android-python.yml` makes that release on
-Linux. It is needed again when `ports/python3`, `ports/zlib`, the triplet `arm64-android-release`, the NDK or the vcpkg
-baseline changes:
-
-- If the NDK or the vcpkg baseline changes, change the versions at the top of the workflow. If the extension modules
-  change, change `tools/android_python_modules.txt`. A PR that touches these files builds CPython, but releases nothing.
-- Push a tag `python-<version of the port>-android-<number>` on the merged commit, with a number that is not used yet. The
-  workflow builds the ports of that commit and drafts a release.
-- Check the draft and publish it. Its notes have the versions and the SHA-512 that the build that unpacks it needs.
-
-Never replace the files of a published release. Use the next number instead.
-
 ## Custom toolchains and triplets
 
 This registry provides a set of custom vcpkg triplets and toolchains. These are to ensure that all Carbon components are
@@ -52,3 +37,18 @@ Carbon components should contain vcpkg as a submodule, and set `PATH_TO_VCPKG_RO
       }
     },
 ```
+
+## The prebuilt CPython for Android
+
+CPython cannot be cross-compiled for Android on Windows. A Windows host unpacks a build of the `python3` port instead,
+from a release of this repository. The workflow `.github/workflows/build-android-python.yml` makes that release on
+Linux. It is needed again when `ports/python3`, `ports/zlib`, the triplet `arm64-android-release`, the NDK or the vcpkg
+baseline changes:
+
+- If the NDK or the vcpkg baseline changes, change the versions at the top of the workflow. A PR that touches the
+  workflow builds CPython, but releases nothing.
+- Push a tag `python-<version of the port>-android-<number>` on the merged commit, with a number that is not used yet.
+  The workflow builds the ports of that commit and drafts a release.
+- Check the draft and publish it. Its notes have the versions and the SHA-512 that the build that unpacks it needs.
+
+Never replace the files of a published release. Use the next number instead.

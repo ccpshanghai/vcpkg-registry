@@ -10,7 +10,6 @@ on:
     paths:
       - .github/workflows/build-android-python.yml
       - tools/pack_android_python.py
-      - tools/android_python_modules.txt
 
 # What the app that unpacks the archive builds with. Change these together with the app:
 # carbonNdkVersion in its gradle.properties, and the default registry's baseline in trinity's
@@ -23,6 +22,10 @@ env:
 
 permissions:
   contents: read
+
+concurrency:
+  group: build-android-python-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -63,6 +66,7 @@ jobs:
           echo "$NDK_SHA1  $NDK_ARCHIVE" | sha1sum --check
           unzip -q "$NDK_ARCHIVE" -d ndk
           rm "$NDK_ARCHIVE"
+          grep "Pkg.Revision = $NDK_VERSION" ndk/*/source.properties
           echo "ANDROID_NDK_HOME=$(echo "$PWD"/ndk/*)" >> "$GITHUB_ENV"
 
       # The registry is this commit, not a branch: `reference` is where vcpkg reads versions/ from.
@@ -99,14 +103,14 @@ jobs:
               --triplet=arm64-android-release --host-triplet=x64-linux-release \
               "--overlay-triplets=$GITHUB_WORKSPACE/triplets"
 
-      - name: Check and pack it
+      - name: Check and pack CPython
         env:
           NAME: ${{ github.event_name == 'push' && github.ref_name || 'test' }}-arm64
         run: python3 tools/pack_android_python.py "$RUNNER_TEMP/python" "$RUNNER_TEMP/release" "$NAME"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: release
+          name: python-android-arm64
           path: ${{ runner.temp }}/release
           if-no-files-found: error
 
@@ -119,7 +123,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
-          name: release
+          name: python-android-arm64
           path: release
 
       # Only ever a new draft. A person checks and publishes it.
