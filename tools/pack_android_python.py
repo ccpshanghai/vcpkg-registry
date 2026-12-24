@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Check the CPython that .github/workflows/android-python.yml built, and pack it for a release
+"""Check the CPython that .github/workflows/build-android-python.yml built, and pack it for a release
 
     python tools/pack_android_python.py <work> <output> <name>
 

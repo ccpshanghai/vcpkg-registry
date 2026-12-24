@@ -1,6 +1,6 @@
 # Builds CPython for Android from this repository's python3 port and drafts a release with it, for
 # Windows hosts, which cannot cross-compile it. README.md says how to make a new one.
-name: android-python
+name: Build Android Python
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   # A change to the workflow itself: build and pack, but release nothing.
   pull_request:
     paths:
-      - .github/workflows/android-python.yml
+      - .github/workflows/build-android-python.yml
       - tools/pack_android_python.py
       - tools/android_python_modules.txt
 

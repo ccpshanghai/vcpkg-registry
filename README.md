@@ -14,8 +14,9 @@ This registry is intended to be used in addition to the [official Microsoft vcpk
 ## The prebuilt CPython for Android
 
 CPython cannot be cross-compiled for Android on Windows. A Windows host unpacks a build of the `python3` port instead,
-from a release of this repository. The workflow `.github/workflows/android-python.yml` makes that release on Linux. It is
-needed again when `ports/python3`, `ports/zlib`, the triplet `arm64-android-release`, the NDK or the vcpkg baseline changes:
+from a release of this repository. The workflow `.github/workflows/build-android-python.yml` makes that release on
+Linux. It is needed again when `ports/python3`, `ports/zlib`, the triplet `arm64-android-release`, the NDK or the vcpkg
+baseline changes:
 
 - If the NDK or the vcpkg baseline changes, change the versions at the top of the workflow. If the extension modules
   change, change `tools/android_python_modules.txt`. A PR that touches these files builds CPython, but releases nothing.
