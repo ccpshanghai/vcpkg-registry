@@ -97,8 +97,8 @@ jobs:
 
       - name: Check and pack CPython
         env:
-          NAME: ${{ github.event_name == 'push' && github.ref_name || 'test' }}-arm64
-        run: python3 tools/pack_android_python.py "$RUNNER_TEMP/python" "$RUNNER_TEMP/release" "$NAME"
+          RELEASE: ${{ github.event_name == 'push' && github.ref_name || 'test' }}
+        run: python3 tools/pack_android_python.py "$RUNNER_TEMP/python" "$RUNNER_TEMP/release" "$RELEASE"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
@@ -129,4 +129,4 @@ jobs:
               exit 1
           fi
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" \
-              --notes-file release/notes.md release/python-*
+              --notes-file release/notes.md release/python-* release/cpython.json
