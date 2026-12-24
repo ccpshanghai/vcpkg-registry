@@ -1,8 +1,9 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
-  URL git@github.com:ccpshanghai/pdm.git
-  REF 13d210d4fd57674b268828524aa87beb2e7c49b5
-  HEAD_REF master
+  URL https://github.com/ccpshanghai/pdm.git
+  # 2.3.0#2: the iOS backend is only compiled on iOS, so the port builds on Linux.
+  REF bc93a09a685949e88d4fafdb366e1d658d9bc54f
+  HEAD_REF mobile-exp
 )
 
 vcpkg_cmake_configure(
