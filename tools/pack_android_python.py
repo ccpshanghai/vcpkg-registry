@@ -16,9 +16,9 @@ from pathlib import Path
 
 TRIPLET = 'arm64-android-release'
 
-# The modules that are not built. Android lacks what the first eight need, and the port leaves out the other three.
-ABSENT = {'NIS', 'READLINE', 'SPWD', '_CRYPT', '_DBM', '_GDBM', '_POSIXSHMEM', '_SCPROXY',
-          '_CURSES', '_CURSES_PANEL', '_TKINTER'}
+# The modules that are not built. Android lacks what the first seven need, and the port leaves out the other four.
+ABSENT = {'NIS', 'SPWD', '_CRYPT', '_DBM', '_GDBM', '_POSIXSHMEM', '_SCPROXY',
+          'READLINE', '_CURSES', '_CURSES_PANEL', '_TKINTER'}
 
 NOTES = """\
 CPython {python} for Android arm64: the `python3` port of this repository, built for `{triplet}`. For Windows \
@@ -68,12 +68,6 @@ def package_files(package, listing):
     return names
 
 
-def anonymous(entry):
-    entry.uid = entry.gid = entry.mtime = 0
-    entry.uname = entry.gname = ''
-    return entry
-
-
 def main(work, output, name):
     package = work / 'installed' / TRIPLET
     dynload, = package.glob('lib/python3.*/lib-dynload')
@@ -85,7 +79,7 @@ def main(work, output, name):
     archive = output / f'{name}.tar.gz'
     with tarfile.open(archive, 'w:gz') as tar:
         for n in package_files(package, listing):
-            tar.add(package / n, n, filter=anonymous)
+            tar.add(package / n, n)
 
     # Most of the libraries are linked into the modules, and their licenses ask for the notice.
     (output / f'{name}-licenses.txt').write_bytes(b'\n'.join(

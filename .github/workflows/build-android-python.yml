@@ -16,8 +16,6 @@ on:
 # vcpkg-configuration.json.
 env:
   NDK_VERSION: 30.0.16248370
-  NDK_ARCHIVE: android-ndk-r30-linux.zip
-  NDK_SHA1: 5107f898313790e449e87eee2183d9a20602dee9  # Google publishes no other, in repository2-3.xml
   VCPKG_BASELINE: afa249f12f52ed8a3b919f195495ba8b330288d1
 
 permissions:
@@ -60,14 +58,8 @@ jobs:
 
       - name: Install the NDK
         run: |
-          cd "$RUNNER_TEMP"
-          curl --fail --silent --show-error --location --retry 3 --remote-name \
-              "https://dl.google.com/android/repository/$NDK_ARCHIVE"
-          echo "$NDK_SHA1  $NDK_ARCHIVE" | sha1sum --check
-          unzip -q "$NDK_ARCHIVE" -d ndk
-          rm "$NDK_ARCHIVE"
-          grep "Pkg.Revision = $NDK_VERSION" ndk/*/source.properties
-          echo "ANDROID_NDK_HOME=$(echo "$PWD"/ndk/*)" >> "$GITHUB_ENV"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
       # The registry is this commit, not a branch: `reference` is where vcpkg reads versions/ from.
       - name: Build CPython
