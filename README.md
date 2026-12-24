@@ -48,9 +48,9 @@ baseline changes:
 - If the NDK or the vcpkg baseline changes, change the versions at the top of the workflow. A PR that touches the
   workflow builds CPython, but releases nothing.
 - Push a tag `python-<version of the port>-android-<number>` on the merged commit, with a number that is not used yet.
-  The workflow builds the ports of that commit and drafts a release.
-- Check the draft and publish it. Its `cpython.json` has the release, the SHA-512 of the archive and what the archive
-  was made from. The app that unpacks the archive takes this file as it is.
+  The workflow builds the ports of that commit and publishes a release.
+- The `cpython.json` in it has the tag, the SHA-512 of the archive and what the archive was made from. The app that
+  unpacks the archive takes this file as it is.
 
 Never replace the files of a published release. Use the next number instead.
 

@@ -1,4 +1,4 @@
-# Builds CPython for Android from this repository's python3 port and drafts a release with it, for
+# Builds CPython for Android from this repository's python3 port and publishes a release with it, for
 # Windows hosts, which cannot cross-compile it. README.md says how to make a new one.
 name: Build Android Python
 
@@ -118,15 +118,15 @@ jobs:
           name: python-android-arm64
           path: release
 
-      # Only ever a new draft. A person checks and publishes it.
-      - name: Draft the release
+      # Only ever a new release: the app pins the files of the old ones.
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-              echo "::error::There is a release or a draft for $GITHUB_REF_NAME already. It was not changed."
+              echo "::error::There is a release for $GITHUB_REF_NAME already. It was not changed."
               exit 1
           fi
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
               --notes-file release/notes.md release/python-* release/cpython.json
