@@ -124,3 +124,8 @@ endif ()
 if (PORT MATCHES "yaml-cpp")
     set(VCPKG_LIBRARY_LINKAGE static)
 endif ()
+
+# crashpad 2026-07-02 uses kIOMainPortDefault, which macOS 12 introduced. Everything else stays on 11.0.
+if (PORT STREQUAL "crashpad")
+    set(VCPKG_OSX_DEPLOYMENT_TARGET 12.0)
+endif ()

@@ -13,8 +13,8 @@ endif()
 
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
-  URL git@github.com:carbonengine/exefile.git
-  REF abeacdaccde0b80a74e61903843756be9e628c6d
+  URL https://github.com/carbonengine/exefile.git
+  REF 70a7e72ca4d5f6d1fb1d0424999875b7d6f5e29c
   HEAD_REF main
 )
 
@@ -36,7 +36,9 @@ ccp_externalize_apple_debuginfo()
 set(EXEFILE_TOOL exefile)
 
 if (DEFINED CARBON_BUILD_TYPE AND NOT CARBON_BUILD_TYPE MATCHES "Release")
-  set(EXEFILE_TOOL ${EXEFILE_TOOL}_${CARBON_BUILD_TYPE})
+  # exefile's per-config postfixes are lower case (e.g. exefile_debug), which matters on case-sensitive file systems
+  string(TOLOWER "${CARBON_BUILD_TYPE}" CARBON_BUILD_TYPE_LOWER)
+  set(EXEFILE_TOOL ${EXEFILE_TOOL}_${CARBON_BUILD_TYPE_LOWER})
 endif()
 
 vcpkg_copy_tools(

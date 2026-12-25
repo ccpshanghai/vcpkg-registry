@@ -37,3 +37,22 @@ Carbon components should contain vcpkg as a submodule, and set `PATH_TO_VCPKG_RO
       }
     },
 ```
+
+## The prebuilt CPython for Android
+
+CPython cannot be cross-compiled for Android on Windows. A Windows host unpacks a build of the `python3` port instead,
+from a release of this repository. The workflow `.github/workflows/build-android-python.yml` makes that release on
+Linux. It is needed again when `ports/python3`, `ports/zlib`, the triplet `arm64-android-release`, the NDK or the vcpkg
+baseline changes:
+
+- If the NDK or the vcpkg baseline changes, change the versions at the top of the workflow. A PR that touches the
+  workflow builds CPython, but releases nothing.
+- Push a tag `python-<version of the port>-android-<number>` on the merged commit, with a number that is not used yet.
+  The workflow builds the ports of that commit and publishes a release.
+- The `cpython.json` in it has the tag, the SHA-512 of the archive, the NDK and what the archive was made from. The app
+  that unpacks the archive takes this file as it is.
+
+Never replace the files of a published release. Use the next number instead.
+
+The app has to use the NDK that built the archive. Its build compares the two and stops if they differ, so an NDK
+upgrade of the app needs a new release.

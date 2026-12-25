@@ -1,7 +1,8 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
   URL https://github.com/ccpshanghai/blue.git
-  REF 6b087121e03fe0de9a72cadf4467c8ed5d8978b2
+  # ccpshanghai/blue with upstream carbonengine/blue v6.4.0 merged.
+  REF d8c711b2496512880b3960b4767ed880c5c42cfc
   HEAD_REF mobile-exp
 )
 
