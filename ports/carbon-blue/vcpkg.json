@@ -1,13 +1,13 @@
 {
   "name": "carbon-blue",
   "version-semver": "6.4.0",
-  "port-version": 1,
+  "port-version": 2,
   "description": "Central library providing the embedded Python interpreter, game loop, resource-loading and other functions",
   "supports": "(windows & x64) | osx | linux | (android & arm64) | (ios & arm64)",
   "dependencies": [
     {
       "name": "carbon-blueexposure",
-      "version>=": "2.3.0#1"
+      "version>=": "2.3.0"
     },
     {
       "name": "carbon-core",
