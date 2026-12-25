@@ -1,13 +1,15 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
-  URL git@github.com:carbonengine/core.git
-  REF b8cbfd6daefe7bc00b1157e3e328efad34e1a239
-  HEAD_REF main
+  URL https://github.com/ccpshanghai/core.git
+  # ccpshanghai/core with upstream carbonengine/core v3.3.3 merged.
+  REF bc1d616200a189d45de2419e7715951b573e5eed
+  HEAD_REF mobile-exp
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
-      documentation BUILD_DOCUMENTATION
+      telemetry   WITH_TELEMETRY
+      docs        BUILD_DOCUMENTATION
 )
 
 vcpkg_cmake_configure(

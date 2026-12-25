@@ -1,8 +1,9 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
-  URL git@github.com:carbonengine/blueexposure.git
-  REF c855175f5f261a301a12b63c0337e8eb8d92b081
-  HEAD_REF main
+  URL https://github.com/ccpshanghai/blueexposure.git
+  # ccpshanghai/blueexposure with upstream carbonengine/blueexposure v2.3.0 merged.
+  REF 2d43717a056415b7fd36ae8ebf8397f9ab3096f8
+  HEAD_REF mobile-exp
 )
 
 vcpkg_cmake_configure(

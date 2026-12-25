@@ -1,8 +1,16 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
   URL git@github.com:carbonengine/destiny.git
-  REF 5d7b818ee3c91f6a5b752189dba1cc86bf148de0
+  # 114e89f is main as of 2026-12-09, 37 commits past the v3.1.1 tag; the version stays 3.1.1
+  # until upstream tags again.
+  REF 114e89fa584f0e1a81eb0a679aabf41af8870072
   HEAD_REF main
+  # Per-ball orbit planes for new-style orbits (Ballpark.SetOrbitPlane / ClearOrbitPlane /
+  # GetOrbitPlane) and Ballpark.GetInterpolatedPosition, for the mobile prototype
+  # prototype-destiny-ballpark. Downstream only: the planes are not in the state stream, and the
+  # server does not know them.
+  PATCHES
+    orbit-plane.patch
 )
 
 vcpkg_cmake_configure(
