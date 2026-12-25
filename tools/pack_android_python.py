@@ -99,7 +99,8 @@ def main(work, output, release):
             'baseline': own['baseline'],
             'paths': [f'ports/{port}' for port in ports if port in own['packages']] + [f'triplets/{TRIPLET}.cmake']}}
     sha512 = hashlib.sha512(archive.read_bytes()).hexdigest()
-    pin = {ARCHITECTURE: {'release': release, 'sha512': sha512, 'made_from': made_from}}
+    pin = {ARCHITECTURE: {
+        'release': release, 'sha512': sha512, 'ndk': os.environ['NDK_VERSION'], 'made_from': made_from}}
     (output / 'cpython.json').write_text(json.dumps(pin, indent=2) + '\n')
 
     notes = NOTES.format(

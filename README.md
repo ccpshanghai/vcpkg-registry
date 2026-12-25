@@ -49,11 +49,10 @@ baseline changes:
   workflow builds CPython, but releases nothing.
 - Push a tag `python-<version of the port>-android-<number>` on the merged commit, with a number that is not used yet.
   The workflow builds the ports of that commit and publishes a release.
-- The `cpython.json` in it has the tag, the SHA-512 of the archive and what the archive was made from. The app that
-  unpacks the archive takes this file as it is.
+- The `cpython.json` in it has the tag, the SHA-512 of the archive, the NDK and what the archive was made from. The app
+  that unpacks the archive takes this file as it is.
 
 Never replace the files of a published release. Use the next number instead.
 
-The app does not compare its NDK with the one that built the archive, because nothing in the archive links
-`libc++_shared.so`. If a C++ library that links it is ever added, both have to be the same version, and the app has to
-compare them.
+The app has to use the NDK that built the archive. Its build compares the two and stops if they differ, so an NDK
+upgrade of the app needs a new release.
