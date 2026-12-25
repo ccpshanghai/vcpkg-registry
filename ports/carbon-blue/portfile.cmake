@@ -1,8 +1,9 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
   URL https://github.com/ccpshanghai/blue.git
-  # ccpshanghai/blue with upstream carbonengine/blue v6.4.0 merged.
-  REF d8c711b2496512880b3960b4767ed880c5c42cfc
+  # ccpshanghai/blue with upstream carbonengine/blue v6.4.0 merged. BlueStatistics.h needs
+  # BLUE_INVOKE_CANONICAL_NAME, which carbon-blueexposure has from 2.3.0#1 on.
+  REF 2fd4e8d7895edee615539e233eaa3fb4f89a096b
   HEAD_REF mobile-exp
 )
 

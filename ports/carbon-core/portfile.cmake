@@ -1,8 +1,9 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
   URL https://github.com/ccpshanghai/core.git
-  # ccpshanghai/core with upstream carbonengine/core v3.3.3 merged.
-  REF bc1d616200a189d45de2419e7715951b573e5eed
+  # ccpshanghai/core with upstream carbonengine/core v3.3.3 merged. The tracking mutex is not
+  # destroyed at exit: statics freed during exit still lock it.
+  REF 1d977e58b8c0742a5c51ce7b1ffb02cfdccc54ea
   HEAD_REF mobile-exp
 )
 

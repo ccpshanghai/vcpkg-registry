@@ -1,8 +1,8 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
   URL git@github.com:ccpshanghai/parser.git
-  REF 66f5bd8d7e5cbcf07365afc5006cad712c1c6cca
-  HEAD_REF main
+  REF fccf4d6c4dcc445c2c232f98b045e391e678a6fd
+  HEAD_REF mobile-exp
 )
 
 vcpkg_cmake_configure(
