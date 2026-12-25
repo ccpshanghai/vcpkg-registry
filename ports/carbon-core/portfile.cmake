@@ -2,7 +2,7 @@ vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
   URL https://github.com/ccpshanghai/core.git
   # ccpshanghai/core with upstream carbonengine/core v3.3.3 merged.
-  REF 2c4197e05efb728e879088a1bc17d9c82bd9f8bf
+  REF bc1d616200a189d45de2419e7715951b573e5eed
   HEAD_REF mobile-exp
 )
 
