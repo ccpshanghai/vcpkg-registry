@@ -1,7 +1,7 @@
 {
   "name": "tracy",
   "version": "0.14.1",
-  "port-version": 1,
+  "port-version": 2,
   "description": "A real time, nanosecond resolution, remote telemetry, hybrid frame and sampling profiler for games and other applications.",
   "homepage": "https://github.com/wolfpld/tracy",
   "license": "BSD-3-Clause",
@@ -77,7 +77,10 @@
         "ppqsort",
         "pugixml",
         "tidy-html5",
-        "usearch",
+        {
+          "name": "usearch",
+          "version>=": "2.25.3#1"
+        },
         "zstd"
       ]
     },

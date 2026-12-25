@@ -274,7 +274,7 @@
     },
     "tracy": {
       "baseline": "0.14.1",
-      "port-version": 1
+      "port-version": 2
     },
     "wwise": {
       "baseline": "2025.1.5.9095",
