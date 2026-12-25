@@ -1,12 +1,11 @@
 {
   "name": "carbon-blueexposure",
-  "version": "2.2.0",
-  "port-version": 3,
+  "version": "2.3.0",
   "description": "Carbon blue exposure static library",
   "dependencies": [
     {
       "name": "carbon-core",
-      "version>=": "2.4.0"
+      "version>=": "3.3.0#1"
     },
     {
       "name": "python3",
