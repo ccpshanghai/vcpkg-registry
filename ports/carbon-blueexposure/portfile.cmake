@@ -1,8 +1,9 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
   URL https://github.com/ccpshanghai/blueexposure.git
-  # ccpshanghai/blueexposure with upstream carbonengine/blueexposure v2.3.0 merged.
-  REF 2d43717a056415b7fd36ae8ebf8397f9ab3096f8
+  # ccpshanghai/blueexposure with upstream carbonengine/blueexposure v2.3.0 merged, plus the
+  # long return value overload that MSVC 14.5x needs.
+  REF 262226c0d7feba8424fc8021c125ec497a21b941
   HEAD_REF mobile-exp
 )
 

@@ -1,7 +1,7 @@
 {
   "name": "carbon-io",
   "version": "1.5.0",
-  "port-version": 2,
+  "port-version": 4,
   "description": "carbon-io is a drop-in replacement for the python312 socket module",
   "dependencies": [
     {
