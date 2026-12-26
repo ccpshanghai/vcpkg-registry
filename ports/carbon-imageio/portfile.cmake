@@ -1,23 +1,12 @@
 vcpkg_from_git(
   OUT_SOURCE_PATH SOURCE_PATH
-  # M3 = imageio is the seventh fork (spec §2.5): the ASTC/KTX2 work lives on
-  # ccpshanghai/imageio. Pins point at the merged commit on the fork's mobile-exp rather than
-  # a topic branch's tip -- a pin to a retired branch breaks the day the branch goes (the same
-  # trap the trinity pin fix walked one level up). Landed bottom-up: fork -> port URL/REF
-  # (here) -> registry PR -> trinity baseline bump.
-  #
-  # prototype-texture-conversion M2: ccpshanghai/imageio#6 squash-merged into mobile-exp
-  # (uncompressed and 3D KTX2, R16F as VkFormat 76, OpenVDB optional, ASTC volumes, five
-  # HostBitmap/TGA/build fixes).
-  #
-  # prototype-texture-conversion M3: ccpshanghai/imageio#7 squash-merged into mobile-exp
-  # (KTX2 cube maps, ASTC HDR 4x4 and 6x6, R16_UNORM).
-  #
-  # prototype-space-helm-scene: ccpshanghai/imageio#8 squash-merged into mobile-exp
-  # (KTX2 R32_SFLOAT, VkFormat 100, for the 32-bit float hangar traffic textures).
+  # The fork ccpshanghai/imageio, branch `carbon-bind`: carbonengine's imageio plus KTX2 (ASTC LDR
+  # and HDR 4x4, 6x6 and 8x8, uncompressed formats, volumes, cube maps), OpenVDB as an option, and
+  # fixes to HostBitmap, Result and the TGA reader. It is the fork's `mobile-exp` at a33e66f1 plus
+  # ASTC HDR 8x8. Pin a commit on the branch, never a topic branch's tip, which goes away with it.
   URL git@github.com:ccpshanghai/imageio.git
-  REF a33e66f1699c25e589eaa8c223622bbabc7dbf30
-  HEAD_REF mobile-exp
+  REF e1b1faf9e660c47a0312e24218bc5491d337784a
+  HEAD_REF carbon-bind
 )
 
 # NanoVDB volume support is the `openvdb` feature: a default feature on the desktop triplets and
