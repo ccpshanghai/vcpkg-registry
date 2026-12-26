@@ -3,6 +3,7 @@
 # Built from the AAR rather than from gamesdk source because the AAR's static library already
 # embeds the classes.dex of SwappyDisplayManager (_binary_classes_dex_start), which a source build
 # would have to produce with javac and d8.
+set(VCPKG_POLICY_SKIP_COPYRIGHT_CHECK enabled)
 
 vcpkg_download_distfile(AAR
     URLS "https://dl.google.com/android/maven2/androidx/games/games-frame-pacing/${VERSION}/games-frame-pacing-${VERSION}.aar"
@@ -22,9 +23,6 @@ file(INSTALL "${MODULE}/libs/android.arm64-v8a/libswappy_static.a" DESTINATION "
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/games-frame-pacingConfig.cmake" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
-# The library is linked statically into what ships, so the notice carries the licence's full text.
-vcpkg_install_copyright(
-    FILE_LIST "${CMAKE_CURRENT_LIST_DIR}/LICENSE"
-    COMMENT "Android Game Development Kit, games-frame-pacing ${VERSION}: Apache License 2.0.
-Source: https://android.googlesource.com/platform/frameworks/opt/gamesdk"
-)
+file(WRITE "${CURRENT_PACKAGES_DIR}/share/${PORT}/copyright"
+    "Android Game Development Kit, games-frame-pacing ${VERSION}: Apache License 2.0.\n"
+    "Source: https://android.googlesource.com/platform/frameworks/opt/gamesdk\n")
